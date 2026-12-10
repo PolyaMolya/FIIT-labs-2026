@@ -105,7 +105,7 @@ void fill_array(int* arr, int n) {
 // и возвращает, сколько секунд это заняло.
 // clock() засекаем до и после, разницу делим на CLOCKS_PER_SEC чтобы были секунды,
 // double нужен чтобы не потерять дробную часть
-double sort_time(int type, int* arr, int n) {
+double sort_time(int type, int* arr, int n) {// *arr т.к. работаем с исходным массивом
 	clock_t start = clock();
 	if (type == 1)
 		bubble_sort(arr, n);
