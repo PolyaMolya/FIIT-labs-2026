@@ -2,10 +2,16 @@
 #include <stdlib.h>
 #include <time.h>
 
-void swap(int& a, int& b) {
-    int tmp = a;
+void swap(double& a, double& b) {
+    double tmp = a;
     a = b;
     b = tmp;
+}
+
+void random(double* arr, int n) {
+    for (int i = 0; i < n; i++) {
+        arr[i] = rand() % 1000;
+    }
 }
 
 void random(int* arr, int n) {
@@ -14,9 +20,9 @@ void random(int* arr, int n) {
     }
 }
 
-void vstavSort(int* arr, int n) {
+void vstavSort(double* arr, int n) {
     for (int i = 1; i < n; i++) {
-        int key = arr[i];
+        double key = arr[i];
         int j = i - 1;
         while (j >= 0 && arr[j] > key) {
             arr[j + 1] = arr[j];
@@ -26,10 +32,10 @@ void vstavSort(int* arr, int n) {
     }
 }
 
-void qSort(int* arr, int left, int right) {
+void qSort(double* arr, int left, int right) {
     if (left >= right)
         return;
-    int pivot = arr[left + (right - left) / 2];
+    double pivot = arr[left + (right - left) / 2];
     int i = left;
     int j = right;
     while (i <= j) {
@@ -110,7 +116,7 @@ int main() {
             printf("\n#el   Time\n");
             n_for_cycle = n;
             for (int i = 0; i < 5; i++) {
-                int* arr = (int*)malloc(sizeof(int) * n_for_cycle);
+                double* arr = (double*)malloc(sizeof(double) * n_for_cycle);
                 random(arr, n_for_cycle);
                 clock_t start = clock();
                 vstavSort(arr, n_for_cycle);
@@ -124,7 +130,7 @@ int main() {
             printf("\n#el   Time\n");
             n_for_cycle = n;
             for (int i = 0; i < 5; i++) {
-                int* arr = (int*)malloc(sizeof(int) * n_for_cycle);
+                double* arr = (double*)malloc(sizeof(double) * n_for_cycle);
                 random(arr, n_for_cycle);
                 clock_t start = clock();
                 qSort(arr, 0, n_for_cycle - 1);
