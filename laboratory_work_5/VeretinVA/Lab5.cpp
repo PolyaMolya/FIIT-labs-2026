@@ -1,10 +1,10 @@
-﻿#include <stdio.h>
+#include <stdio.h>
 #include <locale.h>
 #include <stdlib.h>
 #include <time.h>
 
-void selectionSort(int arr[], int N) {
-	int temp;
+void selectionSort(double arr[], int N) {
+	double temp;
 	for (int i = 0; i < N; i++) {
 		int minId = i;
 		for (int j = i + 1; j < N; j++) {
@@ -18,7 +18,7 @@ void selectionSort(int arr[], int N) {
 	}
 }
 
-void merge(int a[], int b[], int c[], int n, int m) {
+void merge(double a[], double b[], double c[], int n, int m) {
 	int j = 0, k = 0;
 	for (int i = 0; i < n + m; i++) {
 		if (j == n) {
@@ -35,7 +35,7 @@ void merge(int a[], int b[], int c[], int n, int m) {
 		}
 	}
 }
-void mergeSort(int a[], int temp[], int n) {
+void mergeSort(double a[], double temp[], int n) {
 	if (n <= 1) {
 		return;
 	}
@@ -76,19 +76,41 @@ void countingSort(int a[], int n) {
 	free(count);
 }
 
-void swap(int& a, int& b) {
+void swapInt(int& a, int& b) {
 	int temp = a;
 	a = b;
 	b = temp;
 }
 
-void bubbleSort(int a[], int n)
+void swapDouble(double& a, double& b) {
+	double temp = a;
+	a = b;
+	b = temp;
+}
+
+void bubbleSortInt(int a[], int n)
 {
 	for (int i = 0; i < n - 1; i++) {
 		int swapped = 0;
 		for (int j = 0; j < n - i - 1; j++) {
 			if (a[j] > a[j + 1]) {
-				swap(a[j], a[j + 1]);
+				swapInt(a[j], a[j + 1]);
+				swapped = 1;
+			}
+		}
+		if (swapped == 0) {
+			break;
+		}
+	}
+}
+
+void bubbleSortDouble(double a[], int n)
+{
+	for (int i = 0; i < n - 1; i++) {
+		int swapped = 0;
+		for (int j = 0; j < n - i - 1; j++) {
+			if (a[j] > a[j + 1]) {
+				swapDouble(a[j], a[j + 1]);
 				swapped = 1;
 			}
 		}
@@ -99,89 +121,156 @@ void bubbleSort(int a[], int n)
 }
 
 int main() {
-    int sizes1[5] = { 5000, 10000, 20000, 40000, 80000 };
+	int sizes1[5] = { 5000, 10000, 20000, 40000, 80000 };
 	int sizes2[5] = { 200000, 400000, 800000, 1600000, 3200000 };
 	int sizes3[5] = { 2000000, 4000000, 8000000, 16000000, 32000000 };
-    int choice = -1;
+	int choice = -1;
+	int needCheck = 0;
 
 	setlocale(LC_ALL, "Russian");
-    srand(time(NULL)); 
+	srand(time(NULL));
 
-    while (choice != 0) {
-        printf("\n=== ВЫБЕРИТЕ СОРТИРОВКУ ===\n");
-        printf("1 - Сортировка выбором (Selection Sort)\n");
-        printf("2 - Сортировка слиянием (Merge Sort)\n");
-        printf("3 - Сортировка подсчётом (Counting Sort)\n");
-        printf("0 - Выход\n");
-        printf("Ваш выбор: ");
-        scanf_s("%d", &choice);
+	while (choice != 0) {
+		printf("\n=== ВЫБЕРИТЕ СОРТИРОВКУ ===\n");
+		printf("1 - Сортировка выбором (Selection Sort)\n");
+		printf("2 - Сортировка слиянием (Merge Sort)\n");
+		printf("3 - Сортировка подсчётом (Counting Sort)\n");
+		printf("0 - Выход\n");
+		printf("Ваш выбор: ");
+		scanf_s("%d", &choice);
 
-        if (choice == 0) {
-            printf("Программа завершена.\n");
+		if (choice == 0) {
+			printf("Программа завершена.\n");
 			break;
-        }
+		}
 
-        for (int i = 0; i < 5; i++) {
-            int n = 0;
-			if (choice == 1) {
-				n = sizes1[i];
+		printf("Запустить проверку пузырьком? (0 - нет, 1 - да)\n");
+		scanf_s("%d", &needCheck);
+
+		for (int i = 0; i < 5; i++) {
+			switch (choice) {
+			case 1: {
+				int n = sizes1[i];
+				double* arr = (double*)malloc(n * sizeof(double));
+				for (int i = 0; i < n; i++) {
+					arr[i] = rand() / 100.0;
+				}
+				clock_t start = clock();
+				selectionSort(arr, n);
+				clock_t end = clock();
+				double time_sec = (double)(end - start) / CLOCKS_PER_SEC;
+				printf("Итерация %d | Размер: %d | Время: %lf сек", i + 1, n, time_sec);
+
+				if (needCheck == 1) {
+					double* check = (double*)malloc(n * sizeof(double));
+					for (int j = 0; j < n; j++)
+						check[j] = arr[j];
+					bubbleSortDouble(check, n);
+
+					int ok = 1;
+					for (int j = 0; j < n; j++) {
+						if (arr[j] != check[j]) {
+							ok = 0;
+							break;
+						}
+					}
+					if (ok == 1) {
+						printf(" | Проверка пузырьком: Массивы совпали\n");
+					}
+					else {
+						printf(" | Проверка пузырьком: Массивы не совпали\n");
+					}
+					free(check);
+				}
+				else {
+					printf("\n");
+				}
+				free(arr);
+				break;
 			}
-			else if(choice == 2) {
-				n = sizes2[i];
+			case 2: {
+				int n = sizes2[i];
+				double* arr = (double*)malloc(n * sizeof(double));
+				double* temp = (double*)malloc(n * sizeof(double));
+				for (int i = 0; i < n; i++) {
+					arr[i] = rand() / 100.0;
+				}
+				clock_t start = clock();
+				mergeSort(arr, temp, n);
+				clock_t end = clock();
+				double time_sec = (double)(end - start) / CLOCKS_PER_SEC;
+				printf("Итерация %d | Размер: %d | Время: %lf сек", i + 1, n, time_sec);
+
+				if (needCheck == 1) {
+					double* check = (double*)malloc(n * sizeof(double));
+					for (int j = 0; j < n; j++)
+						check[j] = arr[j];
+					bubbleSortDouble(check, n);
+
+					int ok = 1;
+					for (int j = 0; j < n; j++) {
+						if (arr[j] != check[j]) {
+							ok = 0;
+							break;
+						}
+					}
+					if (ok == 1) {
+						printf(" | Проверка пузырьком: Массивы совпали\n");
+					}
+					else {
+						printf(" | Проверка пузырьком: Массивы не совпали\n");
+					}
+					free(check);
+				}
+				else {
+					printf("\n");
+				}
+				free(arr);
+				free(temp);
+				break;
 			}
-			else if (choice == 3) {
-				n = sizes3[i];
+			case 3: {
+				int n = sizes3[i];
+				int* arr = (int*)malloc(n * sizeof(int));
+				for (int i = 0; i < n; i++) {
+					arr[i] = rand() % 1001;
+				}
+				clock_t start = clock();
+				countingSort(arr, n);
+				clock_t end = clock();
+				double time_sec = (double)(end - start) / CLOCKS_PER_SEC;
+				printf("Итерация %d | Размер: %d | Время: %lf сек", i + 1, n, time_sec);
+
+				if (needCheck == 1) {
+					int* check = (int*)malloc(n * sizeof(int));
+					for (int j = 0; j < n; j++)
+						check[j] = arr[j];
+					bubbleSortInt(check, n);
+
+					int ok = 1;
+					for (int j = 0; j < n; j++) {
+						if (arr[j] != check[j]) {
+							ok = 0;
+							break;
+						}
+					}
+					if (ok == 1) {
+						printf(" | Проверка пузырьком: Массивы совпали\n");
+					}
+					else {
+						printf(" | Проверка пузырьком: Массивы не совпали\n");
+					}
+					free(check);
+				}
+				else {
+					printf("\n");
+				}
+				free(arr);
+				break;
 			}
-
-            int* arr = (int*)malloc(n * sizeof(int));
-            int* check = (int*)malloc(n * sizeof(int));
-            int* temp = (int*)malloc(n * sizeof(int));
-
-            for (int i = 0; i < n; i++) {
-                arr[i] = rand() % 1001;
-            }
-
-            clock_t start = clock();
-            switch (choice) {
-            case 1:
-                selectionSort(arr, n);
-                break;
-            case 2:
-                mergeSort(arr, temp, n);
-                break;
-            case 3:
-                countingSort(arr, n);
-                break;
-            }
-            clock_t end = clock();
-            double time_sec = (double)(end - start) / CLOCKS_PER_SEC;
-
-            for (int i = 0; i < n; i++) {
-                check[i] = arr[i];
-            }
-            bubbleSort(check, n);
-
-            int ok = 1;
-            for (int i = 0; i < n; i++) {
-                if (arr[i] != check[i]) {
-                    ok = 0;
-                    break;
-                }
-            }
-
-            printf("Итерация %d | Размер: %d | Время: %lf сек | Проверка пузырьком: ", i + 1, n, time_sec);
-			if (ok == 1) {
-				printf("Массивы совпали\n");
 			}
-			else {
-				printf("Массивы не совпали\n");
-			}
+		}
+	}
 
-
-            free(arr);
-            free(check);
-            free(temp);
-        }
-    }
-    return 0;
+	return 0;
 }
