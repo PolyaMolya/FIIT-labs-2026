@@ -8,13 +8,13 @@ void swap(double& a, double& b) {
     b = tmp;
 }
 
-void random(double* arr, int n) {
+void randomDouble(double* arr, int n) {
     for (int i = 0; i < n; i++) {
         arr[i] = rand() % 1000;
     }
 }
 
-void random(int* arr, int n) {
+void randomInt(int* arr, int n) {
     for (int i = 0; i < n; i++) {
         arr[i] = rand() % 1000;
     }
@@ -117,7 +117,7 @@ int main() {
             n_for_cycle = n;
             for (int i = 0; i < 5; i++) {
                 double* arr = (double*)malloc(sizeof(double) * n_for_cycle);
-                random(arr, n_for_cycle);
+                randomDouble(arr, n_for_cycle);
                 clock_t start = clock();
                 vstavSort(arr, n_for_cycle);
                 clock_t end = clock();
@@ -131,7 +131,7 @@ int main() {
             n_for_cycle = n;
             for (int i = 0; i < 5; i++) {
                 double* arr = (double*)malloc(sizeof(double) * n_for_cycle);
-                random(arr, n_for_cycle);
+                randomDouble(arr, n_for_cycle);
                 clock_t start = clock();
                 qSort(arr, 0, n_for_cycle - 1);
                 clock_t end = clock();
@@ -145,7 +145,7 @@ int main() {
             n_for_cycle = n;
             for (int i = 0; i < 5; i++) {
                 int* arr = (int*)malloc(sizeof(int) * n_for_cycle);
-                random(arr, n_for_cycle);
+                randomInt(arr, n_for_cycle);
                 clock_t start = clock();
                 CountingSort(arr, n_for_cycle); 
                 clock_t end = clock();
