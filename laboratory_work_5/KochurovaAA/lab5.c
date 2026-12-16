@@ -97,7 +97,7 @@ int main() {
     srand(time(NULL));
 
     while (continue_cycle) {
-        printf("\nВведите количество файлов: ");
+        printf("\nВведите размер массива: ");
         scanf("%d", &start_n);
 
         if (start_n < 1) {
@@ -127,21 +127,26 @@ int main() {
             int *mas = (int*)malloc(n_for_cycle * sizeof(int));
             generateArray(mas, n_for_cycle); 
 
-            clock_t start = clock();
+            clock_t start, end;
 
             if (method == 2) {
+                start = clock();
                 selectionSort(mas, n_for_cycle, f);
+                end = clock();
             } else if (method == 4) {
+                start = clock();
                 quickSort(mas, 0, n_for_cycle - 1, f);
+                end = clock();
             } else if (method == 7) {
+                start = clock();
                 radixSort(mas, n_for_cycle, f);
+                end = clock();
             } else {
                 printf("Неверный выбор.\n");
                 free(mas);
                 break;
             }
 
-            clock_t end = clock();
             double time_spent = (double)(end - start) / CLOCKS_PER_SEC;
 
             printf(" %d  | %6d | %f\n", step + 1, n_for_cycle, time_spent);
