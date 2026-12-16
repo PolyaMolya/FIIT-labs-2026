@@ -2,14 +2,21 @@
 #include <stdlib.h>
 #include <time.h>
 
-void swap(int *a, int *b) {
+void swap(double *a, double *b) {
+    double temp = *a;
+    *a = *b;
+    *b = temp;
+}
+
+// Для поразрядной сортировки
+void swapInt(int *a, int *b) {
     int temp = *a;
     *a = *b;
     *b = temp;
 }
 
 // 2. Выбором
-void selectionSort(int mas[], int n, int f) {
+void selectionSort(double mas[], int n, int f) {
     for (int i = 0; i < n - 1; i++) {
         int minIndex = i;
         for (int j = i + 1; j < n; j++) {
@@ -24,13 +31,13 @@ void selectionSort(int mas[], int n, int f) {
 }
 
 // 4. qSort
-void quickSort(int mas[], int left, int right, int f) {
+void quickSort(double mas[], int left, int right, int f) {
     if (left >= right) {
         return;
     }
     
     int i = left, j = right;
-    int pivot = mas[(left + right) / 2];
+    double pivot = mas[(left + right) / 2];
     
     while (i <= j) {
         while ((f == 0 && mas[i] < pivot) || (f == 1 && mas[i] > pivot)) {
@@ -77,15 +84,15 @@ void radixSort(int mas[], int n, int f) {
 
     if (f == 1) {
         for (int i = 0; i < n / 2; i++) {
-            swap(&mas[i], &mas[n - 1 - i]);
+            swapInt(&mas[i], &mas[n - 1 - i]);
         }
     }
 }
 
 // Генерация случайного массива
-void generateArray(int *mas, int n) {
+void generateArray(double *mas, int n) {
     for (int i = 0; i < n; i++) {
-        mas[i] = rand() % 10000;
+        mas[i] = (double)(rand() % 10000);
     }
 }
 
@@ -124,7 +131,7 @@ int main() {
         int n_for_cycle = start_n; 
         
         for (int step = 0; step < 5; step++) {
-            int *mas = (int*)malloc(n_for_cycle * sizeof(int));
+            double *mas = (double*)malloc(n_for_cycle * sizeof(double));
             generateArray(mas, n_for_cycle); 
 
             clock_t start, end;
@@ -138,9 +145,17 @@ int main() {
                 quickSort(mas, 0, n_for_cycle - 1, f);
                 end = clock();
             } else if (method == 7) {
+                int *int_mas = (int*)malloc(n_for_cycle * sizeof(int));
+                for (int i = 0; i < n_for_cycle; i++) {
+                    int_mas[i] = (int)mas[i];
+                }
                 start = clock();
-                radixSort(mas, n_for_cycle, f);
+                radixSort(int_mas, n_for_cycle, f);
                 end = clock();
+                for (int i = 0; i < n_for_cycle; i++) {
+                    mas[i] = (double)int_mas[i];
+                }
+                free(int_mas);
             } else {
                 printf("Неверный выбор.\n");
                 free(mas);
