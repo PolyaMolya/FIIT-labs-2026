@@ -1,4 +1,4 @@
-﻿#include "stdio.h"
+#include "stdio.h"
 #include "locale.h"
 #include "math.h"
 
@@ -15,7 +15,7 @@ double taylor_sin(double x, double eps, int n_max, int *used) {
 	double sum = 0.0;
 	int n = 0;
 	while (n < n_max) {
-		term = pow(-1.0, n) * pow(x, 2 * n + 1) / factorial(2 * n + 1);
+		term = pow(-1.0, n) * pow(x, 2.0 * n + 1.0) / factorial(2.0 * n + 1.0);
 		sum += term;
 		n++;
 		if (fabs(term) < eps) break;
@@ -29,7 +29,7 @@ double taylor_cos(double x, double eps, int n_max, int* used) {
 	double sum = 0.0;
 	int n = 0;
 	while (n < n_max) {
-		term = pow(-1.0, n) * pow(x, 2 * n) / factorial(2 * n);
+		term = pow(-1.0, n) * pow(x, 2.0 * n) / factorial(2.0 * n);
 		sum += term;
 		n++;
 		if (fabs(term) < eps) break;
@@ -57,7 +57,7 @@ double taylor_arcsin(double x, double eps, int n_max, int* used) {
 	double sum = 0.0;
 	int n = 0;
 	while (n < n_max) {
-		term = factorial(2*n) / (pow(4.0, n) * factorial(n) * factorial(n) * (2 * n + 1)) * pow(x, 2* n + 1);
+		term = factorial(2.0*n) / (pow(4.0, n) * factorial(n) * factorial(n) * (2.0 * n + 1.0)) * pow(x, 2.0* n + 1.0);
 		sum += term;
 		n++;
 		if (fabs(term) < eps) break;
@@ -70,20 +70,20 @@ void mode1(double (*f)(double, double, int, int*), double(*ref)(double), double 
 	int used;
 	double mysum = (*f)(x, eps, n, &used);
 	double etalon = (*ref)(x);
-	printf("Эталонное значение: %.10f\n", etalon);
-	printf("Оценка: %.10f\n", mysum);
-	printf("Разница: %.10f\n", fabs(etalon - mysum));
+	printf("Эталонное значение: %.15f\n", etalon);
+	printf("Оценка: %.15f\n", mysum);
+	printf("Разница: %.15f\n", fabs(etalon - mysum));
 	printf("Вычислено слагаемых: %d\n\n", used);
 }
 
 void mode2(double (*f)(double, double, int, int*), double(*ref)(double), double x, int n_max) {
 	int used;
 	double etalon = (*ref)(x);
-	printf("Эталонное значение: %.10f\n\n", etalon);
+	printf("Эталонное значение: %.15f\n\n", etalon);
 	printf("Слагаемые\tОценка\t\tРазница\n");
 	for (int n = 1; n <= n_max; n++) {
 		double mysum = (*f)(x, 0.0, n, &used);
-		printf("%d\t\t%.10f\t%.10f\n", n, mysum, fabs(mysum - etalon));
+		printf("%d\t\t%.15f\t%.15f\n", n, mysum, fabs(mysum - etalon));
 	}
 	printf("\n");
 }
@@ -130,12 +130,16 @@ int main() {
 			scanf_s("%lf", &x);
 		} while (func_choice == 4 && fabs(x) > 1);
 
+		if (func_choice == 1 || func_choice == 2) {
+			x = x * acos(-1.0) / 180;
+		}
+
 		if (mode == 1) {
 
 			do {
 				printf("Введите точность (от 0.000001): ");
 				scanf_s("%lf", &eps);
-			} while (eps < 0.000001);
+			} while (eps <= 0.0);
 
 			do {
 				printf("Введите число слагаемых: ");
