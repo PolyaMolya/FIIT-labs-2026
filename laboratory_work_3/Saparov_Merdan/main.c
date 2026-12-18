@@ -1,112 +1,74 @@
-#include <stdio.h>
+#include <iostream>
 #include <stdlib.h>
+#include <stdio.h>
 #include <time.h>
-#include <string.h>
 
-int main() {
+int main()
+{
+    srand((unsigned int)time(NULL)); // Чтобы числа при каждом запуске были разными
+
+    printf("Enter a number from 2 to 5\n");
     int n;
-
-    srand(time(NULL));
-
-    printf("Vvedite dlinu chisla (ot 2 do 5): ");
-    scanf("%d", &n);
-
+    scanf_s("%i", &n);
     if (n < 2 || n > 5) {
-        printf("Nedopustimaya dlina\n");
-        return 1;
+        return 0;
     }
 
-    /* Kompyuter zagadyvaet chislo bez povtornykh cifr */
-    int zagadannoe[5];
+    int* a = new int[n];
+
+    // 1. Загадываем n неповторяющихся цифр
     for (int i = 0; i < n; i++) {
         int cifra, povtor;
         do {
             cifra = rand() % 10;
             povtor = 0;
             for (int j = 0; j < i; j++) {
-                if (zagadannoe[j] == cifra) {
-                    povtor = 1;
+                if (a[j] == cifra) {
+                    povtor = 1; // Такая цифра уже есть, пробуем снова
                 }
             }
-        } while (povtor);
-        zagadannoe[i] = cifra;
+        } while (povtor == 1);
+        a[i] = cifra;
     }
 
-    char vvod[10];
-    int igrok[5];
-    int popytki = 0;
+    int y;
+    int* b = new int[n];
 
-    printf("Kompyuter zagadal chislo. Ugadayte!\n");
+    for (int i = 0; ; i++) {
+        int korov = 0;
+        int bik = 0;
+        printf("Enter a number\n");
+        scanf_s("%i", &y);
 
-    while (1) {
-        int verno = 1;
-
-        printf("Vash variant: ");
-        scanf("%s", vvod);
-
-        /* proverka dliny */
-        if (strlen(vvod) != n) {
-            printf("Nuzhno vvesti chislo iz %d cifr\n", n);
-            continue;
+        // 2. Разбиваем введённое число на цифры с конца (без лишних if)
+        int u = y;
+        for (int j = n - 1; j >= 0; j--) {
+            b[j] = u % 10;
+            u = u / 10;
         }
 
-        /* proverka: vse simvoly - cifry */
-        for (int i = 0; i < n; i++) {
-            if (vvod[i] < '0' || vvod[i] > '9') {
-                verno = 0;
+        // 3. Считаем быков и коров
+        for (int j = 0; j < n; j++) {
+            if (a[j] == b[j]) {
+                bik++;
             }
-        }
-        if (!verno) {
-            printf("Vvod soderzhit ne cifry\n");
-            continue;
-        }
-
-        /* razbiraem vvod na cifry */
-        for (int i = 0; i < n; i++) {
-            igrok[i] = vvod[i] - '0';
-        }
-
-        /* proverka: cifry ne povtoryayutsya */
-        for (int i = 0; i < n; i++) {
-            for (int j = i + 1; j < n; j++) {
-                if (igrok[i] == igrok[j]) {
-                    verno = 0;
+            for (int s = 0; s < n; s++) {
+                if (a[j] == b[s]) {
+                    korov++;
                 }
             }
         }
-        if (!verno) {
-            printf("Cifry ne dolzhny povtoryatsya\n");
-            continue;
-        }
+        korov = korov - bik;
 
-        /* schitaem byki: sovpala cifra I pozitsiya */
-        int byki = 0, korovy = 0;
-        for (int i = 0; i < n; i++) {
-            if (igrok[i] == zagadannoe[i]) {
-                byki++;
-            }
-        }
-
-        /* schitaem korovy: cifra est', no pozitsiya drugaya */
-        for (int i = 0; i < n; i++) {
-            for (int j = 0; j < n; j++) {
-                if (igrok[i] == zagadannoe[j] && i != j) {
-                    korovy++;
-                    break;
-                }
-            }
-        }
-
-        popytki++;
-
-        if (byki == n) {
-            printf("Ugadali! Chislo popytok: %d\n", popytki);
+        if (bik == n) {
+            printf("You guessed the number!\n");
             break;
         }
-        else {
-            printf("Byki: %d, Korovy: %d\n", byki, korovy);
-        }
+
+        printf("%i korov and %i bikov\n", korov, bik);
     }
 
+    delete[] a;
+    delete[] b;
     return 0;
 }
